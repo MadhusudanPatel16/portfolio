@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import ImageSlider from "../core/ImageSlider";
+import Loader from "../common/Loader";
 import axiosClient from "../../api/axiosClient";
 
 export default function ProfileSection() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [profile, setProfile] = useState(null);
   const [resumeUrl, setResumeUrl] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const sliderImages = profile?.background_image
     ? [profile.background_image]
@@ -37,22 +38,13 @@ export default function ProfileSection() {
     }
   };
 
-  /* ---------------- Mouse movement (optional visual effects) ---------------- */
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
-
   /* ---------------- Fetch Profile Data ---------------- */
   useEffect(() => {
     axiosClient
       .get("/profile")
       .then((res) => setProfile(res.data))
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
   /* ---------------- Fetch Resume ---------------- */
@@ -98,6 +90,17 @@ export default function ProfileSection() {
     },
   };
 
+  if (loading) {
+    return (
+      <section
+        id="home"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"
+      >
+        <Loader size={42} />
+      </section>
+    );
+  }
+
   return (
     <section
       id="home"
@@ -116,34 +119,12 @@ export default function ProfileSection() {
         initial="hidden"
         animate="visible"
       >
-        {/* Avatar */}
-        {/* <motion.div className="mb-8" variants={itemVariants}>
-          <div className="relative inline-block">
-            <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 p-1">
-              <div className="w-full h-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden">
-                {profile?.avatar ? (
-                  <img 
-                    src={profile.avatar} 
-                    alt={profile.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-5xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
-                    {profile?.name?.charAt(0)}
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="absolute inset-0 rounded-full blur-xl bg-emerald-400/40 animate-pulse" />
-          </div>
-        </motion.div> */}
-
         {/* Name */}
         <motion.h1
           className="text-5xl md:text-7xl font-bold text-white mb-4 mt-32"
           variants={itemVariants}
         >
-          I'm {profile?.name}
+          I&apos;m {profile?.name}
         </motion.h1>
 
         {/* Headline */}
@@ -206,7 +187,7 @@ export default function ProfileSection() {
           {resumeUrl && (
             <motion.button
               onClick={downloadResume}
-              className="px-8 py-4 rounded-full bg-white/10 border border-white/30 text-white font-semibold text-lg hover:bg-emerald-500 hover:text-black transition"
+              className="cursor-pointer px-8 py-4 rounded-full bg-white/10 border border-white/30 text-white font-semibold text-lg hover:bg-emerald-500 hover:text-black transition"
               variants={buttonVariants}
               whileHover="hover"
               whileTap={{ scale: 0.95 }}
