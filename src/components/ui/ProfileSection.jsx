@@ -1,8 +1,18 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { ArrowUpRight, Download, Sparkles } from "lucide-react";
 import ImageSlider from "../core/ImageSlider";
+import OrbitalCanvas from "../core/OrbitalCanvas";
+import TextReveal from "../core/TextReveal";
 import Loader from "../common/Loader";
 import axiosClient from "../../api/axiosClient";
+
+const PORTAL_TARGETS = [
+  { id: "about", code: "01", label: "About" },
+  { id: "journey", code: "02", label: "Journey" },
+  { id: "skills", code: "03", label: "Skills" },
+  { id: "projects", code: "04", label: "Projects" },
+];
 
 export default function ProfileSection() {
   const [profile, setProfile] = useState(null);
@@ -12,11 +22,11 @@ export default function ProfileSection() {
   const sliderImages = profile?.background_image
     ? [profile.background_image]
     : [
-      "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=800&fit=crop",
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=800&fit=crop",
-      "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop",
-      "https://images.unsplash.com/photo-1559028006-8488655979d7?w=1200&h=800&fit=crop",
-    ];
+        "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=1200&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=800&fit=crop",
+        "https://images.unsplash.com/photo-1559028006-8488655979d7?w=1200&h=800&fit=crop",
+      ];
 
   const downloadResume = async () => {
     try {
@@ -38,7 +48,6 @@ export default function ProfileSection() {
     }
   };
 
-  /* ---------------- Fetch Profile Data ---------------- */
   useEffect(() => {
     axiosClient
       .get("/profile")
@@ -47,7 +56,6 @@ export default function ProfileSection() {
       .finally(() => setLoading(false));
   }, []);
 
-  /* ---------------- Fetch Resume ---------------- */
   useEffect(() => {
     axiosClient
       .get("/resume")
@@ -55,39 +63,10 @@ export default function ProfileSection() {
       .catch(() => setResumeUrl(null));
   }, []);
 
-  /* ---------------- Animations ---------------- */
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.8,
-        staggerChildren: 0.2,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: "easeOut" },
-    },
-  };
-
-  const buttonVariants = {
-    hidden: { opacity: 0, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.6, delay: 0.8 },
-    },
-    hover: {
-      scale: 1.05,
-      transition: { duration: 0.3 },
-    },
+  const scrollToSection = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   if (loading) {
@@ -104,99 +83,192 @@ export default function ProfileSection() {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"
+      className="relative min-h-screen flex items-center overflow-hidden bg-slate-950 pt-24 pb-16"
     >
-      {/* Background */}
+      {/* Keep Original Background Image Slider + Overlay */}
       <div className="absolute inset-0">
         <ImageSlider images={sliderImages} autoSlide slideInterval={5000} />
         <div className="absolute inset-0 bg-black/60" />
       </div>
 
+      {/* Segment-Six Inspired Orbital Rings & Starfield Layered Gently Over BG */}
+      <div className="pointer-events-none absolute inset-0 z-10 opacity-75">
+        <OrbitalCanvas />
+      </div>
+
       {/* Content */}
-      <motion.div
-        className="relative z-30 max-w-6xl mx-auto px-6 lg:px-8 text-center"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Name */}
-        <motion.h1
-          className="text-5xl md:text-7xl font-bold text-white mb-4 mt-32"
-          variants={itemVariants}
-        >
-          I&apos;m {profile?.name}
-        </motion.h1>
-
-        {/* Headline */}
-        <motion.h2
-          className="text-2xl md:text-3xl font-semibold mb-6 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent"
-          variants={itemVariants}
-        >
-          {profile?.headline}
-        </motion.h2>
-
-        {/* Description */}
-        <motion.p
-          className="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-8"
-          variants={itemVariants}
-        >
-          {profile?.description}
-        </motion.p>
-
-        {/* Skills */}
-        <motion.div
-          className="flex flex-wrap justify-center gap-3 mb-12"
-          variants={itemVariants}
-        >
-          {profile?.what_i_do?.map((skill) => (
-            <span
-              key={skill}
-              className="px-4 py-2 bg-white/10 border border-white/20 rounded-full text-gray-300 text-sm hover:bg-emerald-500/20 transition"
+      <div className="relative z-20 mx-auto w-full max-w-7xl px-6 lg:px-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          {/* Left Column: Welcome Badge, Name, Headline, Skills, CTAs */}
+          <div className="lg:col-span-7 text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur-md"
             >
-              {skill}
-            </span>
-          ))}
-        </motion.div>
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              Welcome to my portfolio
+            </motion.div>
 
-        {/* CTA Buttons */}
-        <motion.div
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-          variants={containerVariants}
-        >
-          <motion.a
-            href="#projects"
-            className="px-8 py-4 rounded-full bg-emerald-500 text-black font-semibold text-lg"
-            variants={buttonVariants}
-            whileHover="hover"
-            whileTap={{ scale: 0.95 }}
-          >
-            View Projects
-          </motion.a>
+            <TextReveal
+              as="h1"
+              text={`I'm ${profile?.name || ""}`}
+              className="text-4xl sm:text-6xl lg:text-7xl font-bold text-white mb-4 tracking-tight"
+              delay={0.1}
+            />
 
-          <motion.a
-            href="#contact"
-            className="px-8 py-4 rounded-full border-2 border-emerald-500 text-emerald-400 font-semibold text-lg hover:bg-emerald-500 hover:text-black transition"
-            variants={buttonVariants}
-            whileHover="hover"
-            whileTap={{ scale: 0.95 }}
-          >
-            Contact Me
-          </motion.a>
-
-          {/* Resume Download */}
-          {resumeUrl && (
-            <motion.button
-              onClick={downloadResume}
-              className="cursor-pointer px-8 py-4 rounded-full bg-white/10 border border-white/30 text-white font-semibold text-lg hover:bg-emerald-500 hover:text-black transition"
-              variants={buttonVariants}
-              whileHover="hover"
-              whileTap={{ scale: 0.95 }}
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25 }}
+              className="text-2xl md:text-3xl font-semibold mb-6 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent"
             >
-              Download Resume
-            </motion.button>
-          )}
-        </motion.div>
-      </motion.div>
+              {profile?.headline}
+            </motion.h2>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.35 }}
+              className="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto lg:mx-0 mb-8"
+            >
+              {profile?.description}
+            </motion.p>
+
+            {/* Skills */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.45 }}
+              className="flex flex-wrap justify-center lg:justify-start gap-2.5 mb-10"
+            >
+              {profile?.what_i_do?.map((skill) => (
+                <span
+                  key={skill}
+                  className="px-4 py-1.5 bg-white/10 border border-white/20 rounded-full text-gray-200 text-sm backdrop-blur-sm hover:border-emerald-400/50 hover:bg-emerald-500/20 transition"
+                >
+                  {skill}
+                </span>
+              ))}
+            </motion.div>
+
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.55 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
+            >
+              <motion.a
+                href="#projects"
+                onClick={(e) => scrollToSection(e, "projects")}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="cursor-pointer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-emerald-500 text-black font-semibold text-lg shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 transition"
+              >
+                View Projects
+                <ArrowUpRight className="w-5 h-5" />
+              </motion.a>
+
+              <motion.a
+                href="#contact"
+                onClick={(e) => scrollToSection(e, "contact")}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="cursor-pointer inline-flex items-center justify-center px-8 py-4 rounded-full border-2 border-emerald-500 text-emerald-400 font-semibold text-lg hover:bg-emerald-500 hover:text-black transition"
+              >
+                Contact Me
+              </motion.a>
+
+              {resumeUrl && (
+                <motion.button
+                  onClick={downloadResume}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="cursor-pointer inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white/10 border border-white/30 text-white font-semibold text-lg backdrop-blur-sm hover:bg-emerald-500 hover:text-black transition"
+                >
+                  <Download className="w-5 h-5" />
+                  Download Resume
+                </motion.button>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Right Column: Orbiting Circular Image Portals (Segment-Six Inspired) */}
+          <div className="hidden lg:col-span-5 lg:flex lg:items-center lg:justify-center">
+            <div className="relative flex h-96 w-96 items-center justify-center">
+              {/* Outer rotating ring */}
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 rounded-full border border-emerald-400/25"
+              />
+              {/* Inner dashed ring */}
+              <motion.div
+                animate={{ rotate: -360 }}
+                transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-10 rounded-full border border-dashed border-cyan-400/35"
+              />
+
+              {/* Center Start Journey Button */}
+              <motion.button
+                type="button"
+                onClick={(e) => scrollToSection(e, "about")}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.95 }}
+                className="cursor-pointer relative z-20 flex h-36 w-36 flex-col items-center justify-center rounded-full border border-white/25 bg-black/70 text-center shadow-[0_0_60px_rgba(52,211,153,0.3)] backdrop-blur-xl transition-colors hover:border-emerald-400"
+              >
+                <Sparkles className="mb-1.5 h-5 w-5 text-emerald-400" />
+                <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-300">
+                  Start
+                </span>
+                <span className="text-sm font-bold text-white">Journey</span>
+              </motion.button>
+
+              {/* 4 Circular Image Portal Medallions around the Orbit */}
+              {PORTAL_TARGETS.map((portal, idx) => {
+                const pos = [
+                  "-top-6 left-1/2 -translate-x-1/2",
+                  "top-1/2 -right-6 -translate-y-1/2",
+                  "-bottom-6 left-1/2 -translate-x-1/2",
+                  "top-1/2 -left-6 -translate-y-1/2",
+                ];
+                const imgSrc = sliderImages[idx % sliderImages.length];
+
+                return (
+                  <motion.button
+                    key={portal.id}
+                    type="button"
+                    onClick={(e) => scrollToSection(e, portal.id)}
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{
+                      duration: 3.5 + idx * 0.4,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    whileHover={{ scale: 1.12 }}
+                    className={`group absolute ${pos[idx]} cursor-pointer flex h-24 w-24 flex-col items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-black/80 shadow-xl backdrop-blur-md transition-colors hover:border-emerald-400`}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={portal.label}
+                      className="absolute inset-0 h-full w-full object-cover opacity-50 transition-transform duration-500 group-hover:scale-110 group-hover:opacity-75"
+                    />
+                    <div className="absolute inset-0 bg-black/45" />
+                    <span className="relative z-10 font-mono text-[10px] font-bold text-emerald-300">
+                      {portal.code}
+                    </span>
+                    <span className="relative z-10 text-xs font-semibold text-white">
+                      {portal.label}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
