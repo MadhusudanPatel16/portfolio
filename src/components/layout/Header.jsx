@@ -60,7 +60,46 @@ export default function Header() {
   useEffect(() => {
     axiosClient
       .get("/profile")
-      .then((res) => setProfile(res.data))
+      .then((res) => {
+        setProfile(res.data);
+
+        if (res.data?.avatar) {
+          const updateFavicon = (href) => {
+            let link = document.querySelector("link[rel~='icon']");
+            if (!link) {
+              link = document.createElement("link");
+              link.rel = "icon";
+              document.head.appendChild(link);
+            }
+            link.type = "image/png";
+            link.href = href;
+          };
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => {
+            try {
+              const size = 64;
+              const canvas = document.createElement("canvas");
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              if (ctx) {
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                ctx.drawImage(img, 0, 0, size, size);
+                updateFavicon(canvas.toDataURL("image/png"));
+              }
+            } catch {
+              updateFavicon(res.data.avatar);
+            }
+          };
+          img.onerror = () => updateFavicon(res.data.avatar);
+          img.src = res.data.avatar;
+        }
+      })
       .catch(console.error);
   }, []);
 
