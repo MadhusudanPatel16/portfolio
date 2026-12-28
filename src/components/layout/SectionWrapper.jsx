@@ -4,7 +4,7 @@ export default function SectionWrapper({ id, children, className = "" }) {
   return (
     <section
       id={id}
-      className={`py-12 md:py-16 scroll-mt-20 relative overflow-hidden ${className}`}
+      className={`py-8 md:py-10 scroll-mt-20 relative overflow-hidden ${className}`}
     >
       {/* Section background decoration */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-500/5 to-transparent pointer-events-none" />

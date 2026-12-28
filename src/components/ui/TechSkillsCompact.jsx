@@ -75,7 +75,7 @@ export default function TechSkillsCompact() {
   return (
     <section
       id="skills"
-      className="relative py-14 md:py-20 px-4 scroll-mt-20 overflow-hidden"
+      className="relative py-8 md:py-10 px-4 scroll-mt-20 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl">
         {/* Header */}

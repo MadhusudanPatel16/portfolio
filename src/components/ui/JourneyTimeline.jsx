@@ -146,7 +146,7 @@ export default function JourneyTimeline() {
   return (
     <section
       id="journey"
-      className="relative py-14 md:py-20 px-6 lg:px-12 scroll-mt-20 overflow-hidden"
+      className="relative py-8 md:py-10 px-6 lg:px-12 scroll-mt-20 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
         {/* Header */}
