@@ -86,7 +86,7 @@ export default function TestimonialsCarousel() {
   const currentTestimonial = testimonialsData[currentIndex];
 
   return (
-    <section id="testimonials" className="py-20 px-4 relative overflow-hidden">
+    <section id="testimonials" className="py-12 md:py-16 px-4 relative overflow-hidden scroll-mt-20">
       <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-cyan-500/5" />
 
       <div className="max-w-6xl mx-auto relative z-10">

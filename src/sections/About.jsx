@@ -109,7 +109,7 @@ export default function About() {
 
   return (
     <SectionWrapper id="about">
-      <div className="relative flex min-h-screen flex-col justify-center overflow-hidden">
+      <div className="relative overflow-hidden">
         <div className="relative z-10 w-full px-6 lg:px-12">
           {/* Header Row */}
           <MotionWrap delay={0.1}>

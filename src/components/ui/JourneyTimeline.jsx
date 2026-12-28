@@ -51,7 +51,7 @@ export default function JourneyTimeline() {
   return (
     <section
       id="journey"
-      className="relative flex min-h-screen flex-col justify-center overflow-hidden py-24"
+      className="relative overflow-hidden py-12 md:py-16 scroll-mt-20"
     >
       <div className="relative z-10 w-full px-6 lg:px-12">
         {/* Header Row */}
