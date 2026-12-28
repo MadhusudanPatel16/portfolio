@@ -1,152 +1,111 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Code, Database, Server } from "lucide-react";
-import MotionWrap from "../core/MotionWrap";
-import GlassCard from "../core/GlassCard";
+import { Bot, Sparkles } from "lucide-react";
+import Loader from "../common/Loader";
 import axiosClient from "../../api/axiosClient";
 
-/* ===================== STATIC CONFIG (UNCHANGED) ===================== */
-
-const categoryIcons = {
-  All: Code,
-  Frontend: Code,
-  Backend: Server,
-  "Tools & DevOps": Database,
-};
-
-const categoryColors = {
-  All: "from-pink-500 to-rose-500",
-  Frontend: "from-blue-500 to-cyan-500",
-  Backend: "from-green-500 to-emerald-500",
-  "Tools & DevOps": "from-violet-500 to-purple-500",
-};
-
-const CATEGORY_MAP = {
-  frontend: "Frontend",
-  backend: "Backend",
-  tools: "Tools & DevOps",
-  devops: "Tools & DevOps",
-};
+const AI_BADGES = [
+  { _id: "ai-cursor", name: "Cursor AI" },
+  { _id: "ai-claude", name: "Claude" },
+  { _id: "ai-chatgpt", name: "ChatGPT" },
+  { _id: "ai-gemini", name: "Gemini AI" },
+];
 
 export default function TechSkillsCompact() {
-  const [activeCategory, setActiveCategory] = useState("Frontend");
-  const [skillsData, setSkillsData] = useState({});
+  const [skills, setSkills] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  /* ===================== FETCH SKILLS ===================== */
   useEffect(() => {
     axiosClient
       .get("/skills")
       .then((res) => {
-        const grouped = res.data.reduce(
-          (acc, skill) => {
-            const rawCategory = skill.category?.toLowerCase();
-            const category = CATEGORY_MAP[rawCategory] || "Frontend";
-
-            acc.All.push(skill);
-
-            if (!acc[category]) acc[category] = [];
-            acc[category].push(skill);
-
-            return acc;
-          },
-          { All: [] }
-        );
-
-        setSkillsData(grouped);
-        setActiveCategory("All");
+        const list = (res.data || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+        setSkills(list);
       })
-      .catch(console.error);
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
 
-  if (!skillsData[activeCategory]) return null;
+  const combined = [...skills, ...AI_BADGES];
+  const half = Math.ceil(combined.length / 2);
+  const rowOne = combined.slice(0, half);
+  const rowTwo = combined.slice(half);
+
+  const renderRow = (items, direction = "left", duration = 28) => {
+    const repeated = [...items, ...items, ...items];
+    return (
+      <div className="relative flex overflow-hidden py-3">
+        <motion.div
+          className="flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14"
+          animate={{
+            x: direction === "left" ? ["0%", "-33.333%"] : ["-33.333%", "0%"],
+          }}
+          transition={{
+            duration,
+            repeat: Infinity,
+            ease: "linear",
+          }}
+        >
+          {repeated.map((item, idx) => (
+            <div
+              key={`${item._id || item.name}-${idx}`}
+              className="flex shrink-0 flex-col items-center gap-2.5 text-center"
+            >
+              {item.logo ? (
+                <img
+                  src={item.logo}
+                  alt={item.name}
+                  className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+                />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-400 sm:h-12 sm:w-12">
+                  <Bot className="h-5 w-5" />
+                </div>
+              )}
+              <span className="font-mono text-xs font-medium text-gray-400">
+                {item.name}
+              </span>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    );
+  };
 
   return (
-    <section id="skills" className="py-12 md:py-16 px-4 relative overflow-hidden scroll-mt-20">
-      <div className="absolute inset-0 bg-gradient-to-br from-violet-500/5 to-cyan-500/5" />
+    <section
+      id="skills"
+      className="relative py-14 md:py-20 px-4 scroll-mt-20 overflow-hidden"
+    >
+      <div className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mb-12 text-center">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-amber-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            My Arsenal
+          </span>
+          <h2 className="mb-3 text-4xl font-bold tracking-tight text-white md:text-5xl">
+            Technologies I architect
+          </h2>
+          <p className="mx-auto max-w-2xl text-base text-gray-400 sm:text-lg">
+            Building modern web experiences with cutting-edge tools, frameworks, and AI workflows
+          </p>
+        </div>
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        <MotionWrap delay={0.2}>
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-              Technical Skills
-            </h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-              Core technologies and proficiency levels
-            </p>
+        {loading ? (
+          <div className="py-12">
+            <Loader size={36} />
           </div>
-        </MotionWrap>
+        ) : (
+          <div className="relative space-y-6">
+            {/* Side Fade Masks */}
+            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#0A0B0E] to-transparent sm:w-28" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#0A0B0E] to-transparent sm:w-28" />
 
-        {/* CATEGORY TABS */}
-        <MotionWrap delay={0.3}>
-          <div className="flex flex-wrap justify-center gap-4 mb-12">
-            {Object.keys(skillsData).map((category) => {
-              const Icon = categoryIcons[category];
-              const colors = categoryColors[category];
-              const isActive = activeCategory === category;
-
-              return (
-                <motion.button
-                  key={category}
-                  onClick={() => setActiveCategory(category)}
-                  className={`cursor-pointer flex items-center gap-2 px-6 py-3 rounded-full border transition-all duration-300 ${
-                    isActive
-                      ? "bg-gradient-to-r text-white border-transparent"
-                      : "bg-gray-800/50 text-gray-400 border-gray-700/50 hover:border-violet-500/50 hover:text-violet-300"
-                  } ${isActive ? colors : ""}`}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Icon className="w-4 h-4" />
-                  {category}
-                </motion.button>
-              );
-            })}
+            {rowOne.length > 0 && renderRow(rowOne, "left", 30)}
+            {rowTwo.length > 0 && renderRow(rowTwo, "right", 32)}
           </div>
-        </MotionWrap>
-
-        {/* SKILLS GRID */}
-        <MotionWrap delay={0.4}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {skillsData[activeCategory]
-              .sort((a, b) => a.order - b.order)
-              .map((skill) => (
-                <div key={skill._id}>
-                  <GlassCard className="p-4 sm:p-6 flex flex-row sm:flex-col items-center sm:text-center gap-4 sm:gap-0">
-                    <img
-                      src={`${skill.logo}`}
-                      alt={skill.name}
-                      className="w-12 h-12 object-contain mb-0 sm:mb-4 flex-shrink-0"
-                    />
-
-                    <div className="flex-1 w-full min-w-0">
-                      <h3 className="text-lg font-semibold text-white mb-1 sm:mb-4 truncate">
-                        {skill.name}
-                      </h3>
-
-                      {/* Static Progress Bar */}
-                      <div className="relative h-2 sm:h-3 bg-gray-700/50 rounded-full overflow-hidden mb-2">
-                        <div
-                          className="h-full bg-gradient-to-r from-violet-500 to-cyan-500"
-                          style={{ width: `${skill.proficiency}%` }}
-                        />
-                      </div>
-
-                      {/* Percentage & Label */}
-                      <div className="flex justify-between sm:block items-center sm:items-stretch">
-                        <div className="text-xl sm:text-2xl font-bold text-white leading-none">
-                          {skill.proficiency}%
-                        </div>
-
-                        <p className="text-xs text-gray-400 min-h-[16px]">
-                          Proficiency Level
-                        </p>
-                      </div>
-                    </div>
-                  </GlassCard>
-                </div>
-              ))}
-          </div>
-        </MotionWrap>
+        )}
       </div>
     </section>
   );

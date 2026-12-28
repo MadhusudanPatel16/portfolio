@@ -1,11 +1,10 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Header from "./components/layout/Header";
-import ProfileSection3D from "./components/ui/ProfileSection3D";
 import ProfileSection from "./components/ui/ProfileSection";
 import About from "./sections/About";
-import Education from "./sections/Education";
-import Experience from "./sections/Experience";
-import TechStackVisualization from "./components/ui/TechStackVisualization";
+import AIPowered from "./sections/AIPowered";
+import JourneyTimeline from "./components/ui/JourneyTimeline";
+import TechSkillsCompact from "./components/ui/TechSkillsCompact";
 import Projects from "./sections/Projects";
 import TestimonialsCarousel from "./components/ui/TestimonialsCarousel";
 import Contact from "./sections/Contact";
@@ -13,8 +12,6 @@ import ProjectsPage from "./pages/Projects";
 import AboutPage from "./pages/About";
 import ResumePage from "./pages/Resume";
 import CaseStudiesPage from "./pages/CaseStudies";
-import JourneyTimeline from "./components/ui/JourneyTimeline";
-import TechSkillsCompact from "./components/ui/TechSkillsCompact";
 import VisitorTracker from "./components/analytics/VisitorTracker";
 
 function HomePage() {
@@ -23,6 +20,7 @@ function HomePage() {
       <Header />
       <ProfileSection />
       <About />
+      <AIPowered />
       <JourneyTimeline />
       <TechSkillsCompact />
       <Projects />
@@ -34,7 +32,7 @@ function HomePage() {
 
 export default function AppRouter() {
   return (
-    <Router>
+    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <VisitorTracker />
       <Routes>
         <Route path="/" element={<HomePage />} />
