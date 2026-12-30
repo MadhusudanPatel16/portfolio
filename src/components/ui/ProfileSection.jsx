@@ -5,6 +5,7 @@ import ImageSlider from "../core/ImageSlider";
 import OrbitalCanvas from "../core/OrbitalCanvas";
 import TextReveal from "../core/TextReveal";
 import Loader from "../common/Loader";
+import { contactInfo } from "../../data/contact.js";
 import axiosClient from "../../api/axiosClient";
 
 const PORTAL_TARGETS = [
@@ -268,7 +269,56 @@ export default function ProfileSection() {
             </div>
           </div>
         </div>
+
+        {/* Mobile / Tablet Social Links Row */}
+        <div className="mt-8 flex items-center justify-center gap-3.5 lg:hidden">
+          {contactInfo.socialLinks
+            .filter((s) => s.url && s.url !== "#")
+            .map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target={social.url.startsWith("mailto:") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+                aria-label={social.name}
+                title={social.name}
+                className="cursor-pointer flex h-11 w-11 items-center justify-center rounded-full border border-emerald-400/60 bg-black/40 text-emerald-400 backdrop-blur-md transition-all hover:scale-110 hover:bg-emerald-400 hover:text-black"
+              >
+                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d={social.icon} />
+                </svg>
+              </a>
+            ))}
+        </div>
       </div>
+
+      {/* Desktop Right-Side Vertical Circular Social Links */}
+      <motion.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6, delay: 0.5 }}
+        className="hidden lg:flex fixed-none absolute right-6 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-3.5"
+      >
+        {contactInfo.socialLinks
+          .filter((s) => s.url && s.url !== "#")
+          .map((social) => (
+            <motion.a
+              key={social.name}
+              href={social.url}
+              target={social.url.startsWith("mailto:") ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              aria-label={social.name}
+              title={social.name}
+              whileHover={{ scale: 1.12 }}
+              whileTap={{ scale: 0.95 }}
+              className="cursor-pointer flex h-11 w-11 items-center justify-center rounded-full border border-emerald-400/60 bg-black/50 text-emerald-400 shadow-lg shadow-emerald-500/10 backdrop-blur-md transition-colors hover:border-emerald-400 hover:bg-emerald-400 hover:text-black"
+            >
+              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d={social.icon} />
+              </svg>
+            </motion.a>
+          ))}
+      </motion.div>
     </section>
   );
 }
