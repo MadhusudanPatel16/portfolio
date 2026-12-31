@@ -3,10 +3,16 @@ import SectionWrapper from "../components/layout/SectionWrapper";
 import MotionWrap from "../components/core/MotionWrap";
 import { contactInfo } from "../data/contact.js";
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { CheckCircle2, X } from 'lucide-react';
+import Loader from "../components/common/Loader";
 import axiosClient from "../api/axiosClient";
 
 export default function Contact() {
   const [profile, setProfile] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,12 +20,12 @@ export default function Contact() {
     message: ''
   });
 
-    useEffect(() => {
-      axiosClient
-        .get('/profile')
-        .then((res) => setProfile(res.data))
-        .catch(console.error);
-    }, []);
+  useEffect(() => {
+    axiosClient
+      .get('/profile')
+      .then((res) => setProfile(res.data))
+      .catch(console.error);
+  }, []);
 
   const handleChange = (e) => {
     setFormData(prev => ({
@@ -29,19 +35,29 @@ export default function Contact() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
+    if (submitting) return;
 
-  await axiosClient.post("/contact", formData);
+    setSubmitting(true);
+    setErrorMsg("");
 
-  alert("Message sent successfully");
-
-  setFormData({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-};
+    try {
+      await axiosClient.post("/contact", formData);
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+      setShowSuccessModal(true);
+    } catch (err) {
+      setErrorMsg(
+        err.response?.data?.message || "Failed to send message. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
 
   return (
@@ -139,13 +155,30 @@ export default function Contact() {
                   />
                 </div>
 
+                {errorMsg && (
+                  <p className="text-sm text-rose-400">{errorMsg}</p>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full px-6 py-4 rounded-lg bg-emerald-500 text-black font-semibold 
-                           hover:bg-emerald-400 transform hover:scale-105 transition-all duration-300 
-                           shadow-lg hover:shadow-emerald-500/25"
+                  disabled={submitting}
+                  className={`w-full px-6 py-4 rounded-lg bg-emerald-500 text-black font-semibold 
+                           transition-all duration-300 shadow-lg flex items-center justify-center gap-2.5 ${
+                             submitting
+                               ? "opacity-75 cursor-not-allowed"
+                               : "cursor-pointer hover:bg-emerald-400 hover:shadow-emerald-500/25"
+                           }`}
                 >
-                  Send Message
+                  {submitting ? (
+                    <>
+                      <span className="text-black">
+                        <Loader size={18} />
+                      </span>
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    "Send Message"
+                  )}
                 </button>
               </form>
             </div>
@@ -246,6 +279,65 @@ export default function Contact() {
           </MotionWrap>
         </div>
       </Container>
+
+      {/* Success Modal */}
+      <AnimatePresence>
+        {showSuccessModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowSuccessModal(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 12 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md rounded-2xl border border-white/15 bg-[#111518] p-8 text-center shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setShowSuccessModal(false)}
+                aria-label="Close modal"
+                className="cursor-pointer absolute top-4 right-4 rounded-full p-1.5 text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10 text-emerald-400">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
+
+              <h3 className="mb-2 text-xl font-bold text-white">
+                Message Sent Successfully
+              </h3>
+              <p className="mb-7 text-sm text-gray-400">
+                Thank you for reaching out! Your message has been saved and I&apos;ll get back to you soon.
+              </p>
+
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSuccessModal(false)}
+                  className="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-6 py-2.5 text-sm font-semibold text-gray-200 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  Done
+                </button>
+                <a
+                  href="#home"
+                  onClick={() => setShowSuccessModal(false)}
+                  className="cursor-pointer rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-emerald-400"
+                >
+                  Back to Home
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </SectionWrapper>
   );
 }
