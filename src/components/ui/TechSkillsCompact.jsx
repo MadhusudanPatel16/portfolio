@@ -13,20 +13,28 @@ const AI_BADGES = [
 
 export default function TechSkillsCompact() {
   const [skills, setSkills] = useState([]);
+  const [aiTools, setAiTools] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    axiosClient
-      .get("/skills")
-      .then((res) => {
-        const list = (res.data || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+    Promise.all([
+      axiosClient.get("/skills").catch(() => ({ data: [] })),
+      axiosClient.get("/ai-tools").catch(() => ({ data: [] })),
+    ])
+      .then(([skillsRes, aiRes]) => {
+        const list = (skillsRes.data || []).sort(
+          (a, b) => (a.order || 0) - (b.order || 0)
+        );
         setSkills(list);
+        setAiTools(aiRes.data || []);
       })
-      .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  const combined = [...skills, ...AI_BADGES];
+  const combined = [
+    ...skills,
+    ...(aiTools.length > 0 ? aiTools : AI_BADGES),
+  ];
   const half = Math.ceil(combined.length / 2);
   const rowOne = combined.slice(0, half);
   const rowTwo = combined.slice(half);

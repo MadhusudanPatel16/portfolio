@@ -1,44 +1,15 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Bot, Cpu, Sparkles, Terminal, Workflow, Zap } from "lucide-react";
+import { Bot, Sparkles, Terminal, Workflow, Zap } from "lucide-react";
+import Loader from "../components/common/Loader";
+import axiosClient from "../api/axiosClient";
 
-const AI_TOOLS = [
-  {
-    name: "Cursor AI",
-    role: "AI-Native Code Editor",
-    badge: "DAILY DRIVER",
-    description:
-      "Multi-file refactoring, intelligent codebase context, and rapid full-stack feature delivery with inline AI pair programming.",
-    highlights: ["Codebase-aware edits", "Instant bug triage", "2x dev velocity"],
-    accent: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
-  },
-  {
-    name: "Claude",
-    role: "System Architecture & Reasoning",
-    badge: "ARCHITECTURE",
-    description:
-      "Deep architectural planning, clean TypeScript/NestJS patterns, complex SQL query optimization, and thorough code reviews.",
-    highlights: ["Clean API design", "Complex debugging", "Edge-case analysis"],
-    accent: "text-amber-300 border-amber-400/30 bg-amber-400/10",
-  },
-  {
-    name: "ChatGPT",
-    role: "Rapid Prototyping & Automation",
-    badge: "WORKFLOWS",
-    description:
-      "API integration scaffolding, regex/utility generation, documentation, and conversational AI feature prototyping.",
-    highlights: ["OpenAI API integration", "Prompt pipelines", "Rapid ideation"],
-    accent: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
-  },
-  {
-    name: "Google Gemini",
-    role: "Multimodal & Agentic Builds",
-    badge: "MULTIMODAL",
-    description:
-      "Leveraging Gemini models for multimodal UI analysis, smart assistant features, and fast production-ready web solutions.",
-    highlights: ["Gemini API", "Multimodal context", "Agentic workflows"],
-    accent: "text-violet-300 border-violet-400/30 bg-violet-400/10",
-  },
-];
+const ACCENT_MAP = {
+  emerald: "text-emerald-400 border-emerald-400/30 bg-emerald-400/10",
+  amber: "text-amber-300 border-amber-400/30 bg-amber-400/10",
+  cyan: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
+  violet: "text-violet-300 border-violet-400/30 bg-violet-400/10",
+};
 
 const AI_PILLARS = [
   {
@@ -59,6 +30,19 @@ const AI_PILLARS = [
 ];
 
 export default function AIPowered() {
+  const [tools, setTools] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    axiosClient
+      .get("/ai-tools")
+      .then((res) => setTools(res.data || []))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (!loading && tools.length === 0) return null;
+
   return (
     <section
       id="ai-powered"
@@ -79,53 +63,69 @@ export default function AIPowered() {
             of Web Development
           </h2>
           <p className="mx-auto max-w-2xl text-base text-gray-400 sm:text-lg">
-            Combining strong full-stack fundamentals with modern AI tools—Cursor, Claude, ChatGPT, and Gemini—to architect, build, and ship smarter software.
+            Combining strong full-stack fundamentals with modern AI tools to architect, build, and ship smarter software.
           </p>
         </div>
 
-        {/* 4 AI Tools Grid */}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {AI_TOOLS.map((tool, idx) => (
-            <motion.div
-              key={tool.name}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.45, delay: idx * 0.07 }}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111311]/95 p-6 backdrop-blur-xl"
-            >
-              <div>
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <div className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${tool.accent}`}>
-                    <Bot className="h-5 w-5" />
+        {loading ? (
+          <div className="py-12">
+            <Loader size={36} />
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {tools.map((tool, idx) => {
+              const accentClass =
+                ACCENT_MAP[tool.accent] || ACCENT_MAP.emerald;
+
+              return (
+                <motion.div
+                  key={tool._id || tool.name}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.45, delay: idx * 0.07 }}
+                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111311]/95 p-6 backdrop-blur-xl"
+                >
+                  <div>
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <div
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border ${accentClass}`}
+                      >
+                        <Bot className="h-5 w-5" />
+                      </div>
+                      {tool.badge && (
+                        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-gray-300">
+                          {tool.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-lg font-bold text-white">{tool.name}</h3>
+                    <p className="mb-3 font-mono text-xs text-emerald-400">
+                      {tool.role}
+                    </p>
+                    <p className="mb-5 text-sm leading-relaxed text-gray-400">
+                      {tool.description}
+                    </p>
                   </div>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-gray-300">
-                    {tool.badge}
-                  </span>
-                </div>
 
-                <h3 className="text-lg font-bold text-white">{tool.name}</h3>
-                <p className="mb-3 font-mono text-xs text-emerald-400">
-                  {tool.role}
-                </p>
-                <p className="mb-5 text-sm leading-relaxed text-gray-400">
-                  {tool.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-                {tool.highlights.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-gray-300"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                  {tool.highlights?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
+                      {tool.highlights.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-gray-300"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Bottom 3 AI Engineering Pillars */}
         <div className="mt-6 grid gap-5 md:grid-cols-3">
